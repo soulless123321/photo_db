@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Фото Галерея{% endblock %}</title>
+
+    <!-- CSS -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/gallery.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Favicon -->
+    <link rel="icon" href="{{ url_for('static', filename='images/logo.png') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="container">
+        <!-- Хедер с навигацией -->
+        <header class="header-nav">
+            <div class="header-title">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Логотип" class="logo" onerror="this.style.display='none'">
+                <div>
+                    <h1 class="site-title">
+                        <i class="fas fa-images"></i> Фотогалерея
+                    </h1>
+                </div>
+            </div>
+
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}" class="nav-link {% if request.path == '/' %}active{% endif %}">
+                    <i class="fas fa-home"></i> Главная
+                </a>
+                <a href="{{ url_for('settings_page') }}" class="nav-link {% if request.path == '/settings' %}active{% endif %}">
+                    <i class="fas fa-cog"></i> Настройки
+                </a>
+                <a href="{{ url_for('rescan') }}" class="nav-link" onclick="return confirm('Обновить список фотографий?')">
+                    <i class="fas fa-sync-alt"></i> Обновить
+                </a>
+            </div>
+        </header>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Упрощенный футер -->
+        <footer class="simple-footer">
+            <p>Фото-галерея</p>
+        </footer>
+    </div>
+
+    <!-- Основной JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

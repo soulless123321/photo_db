@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - Фото Галерея{% endblock %}
+
+{% block content %}
+    <!-- Информация о пагинации -->
+    <div class="pagination-info">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div>
+                <h3><i class="fas fa-images"></i> Галерея фотографий</h3>
+                {% if total_photos > 0 %}
+                    <p style="color: var(--gray-500); margin-top: 5px;">
+                        Показано фото {{ start_item }}-{{ end_item }} из {{ total_photos }}
+                        (страница {{ current_page }} из {{ total_pages }})
+                    </p>
+                {% endif %}
+            </div>
+            <div>
+                <a href="/rescan" class="btn" onclick="return confirm('Обновить список фотографий?')">
+                    <i class="fas fa-sync-alt"></i> Обновить галерею
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика - УПРОЩЕННАЯ ВЕРСИЯ -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <i class="fas fa-camera"></i>
+            <div class="stat-value">{{ stats.total if stats else 0 }}</div>
+            <div class="stat-label">Всего фотографий</div>
+        </div>
+
+        <div class="stat-card">
+            <i class="fas fa-hdd"></i>
+            <div class="stat-value">{{ stats.total_size_mb if stats else 0 }}</div>
+            <div class="stat-label">МБ всего</div>
+        </div>
+
+        <div class="stat-card">
+            <i class="fas fa-layer-group"></i>
+            <div class="stat-value">{{ stats.unique_files if stats else 0 }}</div>
+            <div class="stat-label">Уникальных файлов</div>
+        </div>
+
+        <div class="stat-card">
+            <i class="fas fa-file-image"></i>
+            <div class="stat-value">{{ items_per_page }}</div>
+            <div class="stat-label">На странице</div>
+        </div>
+    </div>
+
+    <!-- Информационная панель -->
+    <div class="info-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+            <div>
+                <h3><i class="fas fa-info-circle"></i> Информация о папке</h3>
+                <p>Текущая папка: <code>{{ photos_folder }}</code></p>
+                {% if stats %}
+                <p style="margin-top: 8px; font-size: 0.9em; color: var(--gray-600);">
+                    Последнее обновление: {{ now.strftime('%d.%m.%Y %H:%M') }}
+                </p>
+                {% endif %}
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a href="/settings" class="btn" style="background: var(--gray-200); color: var(--gray-700);">
+                    <i class="fas fa-cog"></i> Настройки
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Галерея -->
+    <div class="gallery-section">
+        {% if photos %}
+            <div class="gallery">
+                {% for photo in photos %}
+                    <div class="photo-card" data-id="{{ photo.id }}" data-filename="{{ photo.filename }}">
+                        <div class="photo-img-container">
+                            <img src="{{ url_for('get_photo', filename=photo.filename) }}"
+                                 alt="{{ photo.filename }}"
+                                 class="photo-img"
+                                 loading="lazy">
+                            {% if photo.width and photo.height %}
+                                <div class="photo-badge">
+                                    {{ photo.width }}×{{ photo.height }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="photo-info">
+                            <div class="photo-name">
+                                <i class="fas fa-image"></i> {{ photo.filename }}
+                            </div>
+
+                            <div class="photo-meta">
+                                <span class="photo-date">
+                                    <i class="far fa-calendar"></i> {{ photo.date }}
+                                </span>
+                                <span class="photo-size">
+                                    <i class="fas fa-weight-hanging"></i> {{ photo.size_kb }} КБ
+                                </span>
+                            </div>
+
+                            <div class="photo-actions">
+                                <button class="action-btn view">
+                                    <i class="fas fa-expand"></i> Просмотр
+                                </button>
+                                <button class="action-btn delete">
+                                    <i class="fas fa-trash"></i> Удалить
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-image"></i>
+                <h3>Галерея пуста</h3>
+                <p>Добавьте фотографии в указанную папку и нажмите кнопку "Обновить галерею"</p>
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 25px;">
+                    <a href="/settings" class="btn">
+                        <i class="fas fa-cog"></i> Настройки
+                    </a>
+                    <a href="/rescan" class="btn" style="background: var(--gray-200); color: var(--gray-700);">
+                        <i class="fas fa-sync-alt"></i> Проверить снова
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Пагинация -->
+    {% if total_pages > 1 %}
+        <div class="pagination-container">
+            <div class="pagination">
+                {% if has_prev %}
+                    <a href="/page/{{ current_page - 1 }}" class="page-link" title="Предыдущая страница">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                {% else %}
+                    <span class="page-link disabled">
+                        <i class="fas fa-chevron-left"></i>
+                    </span>
+                {% endif %}
+
+                {% for page_num in page_numbers %}
+                    {% if page_num is none %}
+                        <span class="page-link ellipsis">...</span>
+                    {% elif page_num == current_page %}
+                        <span class="page-link active">{{ page_num }}</span>
+                    {% else %}
+                        <a href="/page/{{ page_num }}" class="page-link">{{ page_num }}</a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if has_next %}
+                    <a href="/page/{{ current_page + 1 }}" class="page-link" title="Следующая страница">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                {% else %}
+                    <span class="page-link disabled">
+                        <i class="fas fa-chevron-right"></i>
+                    </span>
+                {% endif %}
+            </div>
+
+            <!-- Быстрая навигация -->
+            <div class="pagination-quick-nav">
+                <form method="GET" action="/page/" style="display: flex; gap: 10px; align-items: center;">
+                    <span style="color: var(--gray-600); font-size: 0.9em;">Перейти:</span>
+                    <input type="number"
+                           name="page"
+                           min="1"
+                           max="{{ total_pages }}"
+                           value="{{ current_page }}"
+                           class="page-input"
+                           onchange="if(this.value) window.location.href='/page/' + this.value;">
+                    <span style="color: var(--gray-600); font-size: 0.9em;">из {{ total_pages }}</span>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

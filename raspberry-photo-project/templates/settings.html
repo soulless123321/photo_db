@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Настройки - Фото Галерея{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+    <h1><i class="fas fa-cog"></i> Настройки галереи</h1>
+
+    {% if message %}
+    <div class="settings-alert settings-alert-success">
+        <i class="fas fa-check-circle"></i> {{ message }}
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="settings-alert settings-alert-error">
+        <i class="fas fa-exclamation-triangle"></i> {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- Текущая папка -->
+    <div class="settings-card">
+        <h2><i class="fas fa-folder-open"></i> Текущая папка с фото</h2>
+        <div class="current-folder-info">
+            <p><strong>Путь:</strong>
+                <code class="folder-path-display">{{ folder_info.path }}</code>
+            </p>
+            <p>
+                <strong>Статус:</strong>
+                {% if folder_info.exists and folder_info.is_dir %}
+                <span class="status-ok"><i class="fas fa-check"></i> Папка существует и доступна</span>
+                {% elif folder_info.exists and not folder_info.is_dir %}
+                <span class="status-error"><i class="fas fa-times"></i> Это файл, а не папка!</span>
+                {% else %}
+                <span class="status-error"><i class="fas fa-times"></i> Папка не найдена!</span>
+                {% endif %}
+            </p>
+            {% if folder_info.exists and folder_info.is_dir %}
+            <p><strong>Файлов в папке:</strong> {{ folder_info.file_count }}</p>
+            {% endif %}
+        </div>
+
+        <div class="folder-actions">
+            <form action="/settings" method="post">
+                <input type="hidden" name="action" value="rescan_current">
+                <button type="submit" class="settings-btn settings-btn-success">
+                    <i class="fas fa-sync-alt"></i> Пересканировать текущую папку
+                </button>
+            </form>
+
+            <form action="/settings" method="post">
+                <input type="hidden" name="action" value="cleanup_duplicates">
+                <button type="submit" class="settings-btn settings-btn-warning" onclick="return confirm('Очистить все дубликаты из базы данных?')">
+                    <i class="fas fa-broom"></i> Очистить дубликаты
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Выбор новой папки -->
+    <div class="settings-card">
+        <h2><i class="fas fa-exchange-alt"></i> Изменить папку с фото</h2>
+
+        <div class="folder-selector">
+            <p><strong>Введите полный путь к папке:</strong></p>
+
+            <div class="input-group">
+                <input type="text" id="folder-path"
+                       value="{{ folder_info.path }}"
+                       placeholder="C:\Users\Имя\Папка\С\Фото"
+                       class="folder-input"
+                       autocomplete="off">
+            </div>
+
+            <div class="path-examples">
+                <p><i class="fas fa-lightbulb"></i> Как правильно вводить путь:</p>
+                <ul>
+                    <li>Начинайте с буквы диска: <code>C:\</code>, <code>D:\</code></li>
+                    <li>Можно использовать и прямые слеши: <code>C:/Users/Name/Pictures</code></li>
+                    <li>Скопируйте путь из <strong>проводника Windows</strong></li>
+                    <li><strong>Пример:</strong> <code>C:\Users\bakal\OneDrive\Pictures</code></li>
+                </ul>
+            </div>
+
+            <div class="copy-guide">
+                <p><i class="fas fa-clipboard"></i> Как скопировать путь:</p>
+                <ol>
+                    <li>Откройте папку с фото в <strong>Проводнике Windows</strong></li>
+                    <li>Нажмите на <strong>адресную строку</strong> (вверху)</li>
+                    <li>Скопируйте путь (<strong>Ctrl+C</strong>)</li>
+                    <li>Вставьте в поле выше (<strong>Ctrl+V</strong>)</li>
+                </ol>
+            </div>
+
+            <div id="folder-check-result" class="check-result">
+                <p id="folder-status"></p>
+            </div>
+
+            <div class="folder-actions">
+                <button type="button" id="check-folder-btn"
+                        class="settings-btn">
+                    <i class="fas fa-search"></i> Проверить путь
+                </button>
+
+                <button type="button" id="change-folder-btn"
+                        class="settings-btn settings-btn-primary"
+                        disabled>
+                    <i class="fas fa-save"></i> Сохранить и загрузить фото
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Быстрый доступ -->
+    <div class="settings-card">
+        <h2><i class="fas fa-bolt"></i> Быстрые действия</h2>
+        <div class="quick-actions">
+            <a href="/" class="settings-btn">
+                <i class="fas fa-images"></i> Вернуться в галерею
+            </a>
+            <a href="/rescan" class="settings-btn">
+                <i class="fas fa-redo"></i> Обновить список фото
+            </a>
+            <button class="settings-btn" onclick="location.reload()">
+                <i class="fas fa-sync"></i> Обновить страницу
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}
